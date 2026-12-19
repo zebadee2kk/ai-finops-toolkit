@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-finops-toolkit"
+version = "1.0.0rc1"
+description = "Read-only AI usage aggregation and cost estimation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+maintainers = [{name = "Richard Ham"}]
+
+[project.urls]
+Repository = "https://github.com/zebadee2kk/ai-finops-toolkit"
+Issues = "https://github.com/zebadee2kk/ai-finops-toolkit/issues"
+
+[project.scripts]
+ai-finops-toolkit = "ai_finops_toolkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,13 @@
+[
+  {
+    "provider": "sample",
+    "model": "sample",
+    "effective_at": "2025-01-01T00:00:00Z",
+    "currency": "USD",
+    "source_ref": "fictional-table",
+    "input_tokens": "1",
+    "output_tokens": "2",
+    "cache_read_tokens": "0",
+    "cache_write_tokens": "0"
+  }
+]

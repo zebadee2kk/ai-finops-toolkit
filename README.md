@@ -1,18 +1,36 @@
-# ai-finops-toolkit
+# AI FinOps Toolkit
 
-Read-only, provider-neutral AI workload usage, cost estimation and resource observability.
+Read-only, metadata-only AI usage and cost reporting.
 
-**Status: planning for v1.0.** This repository contains programme documentation only. No implementation, installation package or stable release is available yet.
+**Release candidate 1.0.0rc1; not a stable v1.0 release.** This is a minimal portable implementation; existing private infrastructure, data, accounts and configurations are not bundled.
 
-## Planned scope
+## Quickstart
+Python 3.11+ (author-verified locally on Python 3.12 and 3.13 Linux).
+```bash
+python -m pip install .
+ai-finops-toolkit demo
+ai-finops-toolkit report --input examples/usage.jsonl --prices examples/prices.json
+```
+Both use synthetic inputs; the included prices are invented, not current provider rates. Add `--workload synthetic-workload` only to show that approved group. No external billing/account API or live collection.
 
-Standalone collection and reporting, normalised usage, price and currency provenance, cost attribution, quality warnings and privacy-safe synthetic demos.
+## Data contract
+JSONL records use `schema_version: 1` and explicit source, event_id, timezone-aware timestamp, provider and model labels. Optional workload. Four non-overlapping token counters: input_tokens (uncached), output_tokens, cache_read_tokens, cache_write_tokens. A null/omitted count is unknown, not zero. For no usage of a category use 0. Values must be nonnegative integers, no booleans. Optional actual cost is a decimal string with paired three-character currency; no float money. Unknown fields/duplicate JSON keys rejected. Do not include content, identifiers that are sensitive, endpoints, account keys or raw logs.
 
-## Development programme
+Prices are a JSON array with provider/model, effective_at, currency, source_ref, and per-million rates for the **four disjoint counters** (decimal strings or null). Rate catalogues are operator-provided and must reflect actual billing units; unsupported units/currencies are not converted. Latest effective price at or before event time is used. No estimate when any counter is unknown or a nonzero category lacks a rate. The library's explicit `estimate_detail(record)` exposes the chosen effective date and source reference to the local caller; default aggregates omit those references.
 
-- [v1.0 roadmap](ROADMAP.md) — stages, scope and linked work packages.
-- [Release programme issue #1](https://github.com/zebadee2kk/ai-finops-toolkit/issues/1) — execution tracker.
-- [Contributor and agent guidance](AGENTS.md) — engineering and publication boundaries.
-- [Release readiness checklist](docs/RELEASE-CHECKLIST.md) — acceptance and launch criteria.
+## Function and limitations
+- Deduplicates exact identical records by (source, event_id); conflicting duplicates fail. Input window [start,end) in API. Usage total includes known counts and reports unknown coverage separately.
+- Distinct reported actual costs from input versus estimated-only costs; aggregate separately per currency without exchange-rate conversion. Actual comparison requires complete comparable actual coverage and matching currency sets; empty reports are not reconciled. It is not invoice validation or financial advice.
+- Default reports emit aggregate counts only, no source/event/provider/model/workload values or paths. Workload grouping is explicitly allowlisted, remaining events go to a fixed unattributed bucket; caller must confirm approved labels safe.
+- JSONL collector uses explicit bounded immutable snapshots and checkpoint hash/index. If content changes, resume fails; start a new snapshot. Hash is a local integrity reference, not an anonymisation guarantee. Read-only retry for an explicitly transient read failure with bounded attempts. CLI limit 10,000 records, library bounded batch handling.
+- No live host probing, credential access, billing mutation, automatic spend or routing changes; no dashboard service. JSON reports can be consumed by a dashboard.
 
-The scope is a plan, not a guarantee of functionality or a delivery date. Licensing will be specified after the provenance review and maintainer decision. Public implementation releases will follow review and validation.
+- Accounting uses a fixed internal decimal context; conflicting duplicate IDs anywhere in the supplied batch fail even across the report window. Timestamps finer than microseconds are rejected. Price and usage inputs must be regular files, not pipes or symlinks.
+
+## Development and release
+
+Run the standard-library test suite: `PYTHONPATH=src python -m unittest discover -s tests -v` on POSIX shells, or install the package then run `python -m unittest discover -s tests -v`. See [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT-MODEL.md), [validation](docs/VALIDATION.md), [roadmap](ROADMAP.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md) and [release checklist](docs/RELEASE-CHECKLIST.md). Stable release, supported environments and publication of package artifacts require final qualification.
+
+## Licence
+
+[MIT](LICENSE), copyright Richard Ham.
