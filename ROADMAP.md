@@ -1,6 +1,6 @@
 # AI FinOps Toolkit — v1.0 delivery roadmap
 
-This repository is in programme planning. **No implementation is released yet.** Version targets below are delivery gates, not a promise of published intermediate releases or a release date.
+A first portable 1.0.0rc1 source candidate is being prepared. **No stable implementation is released yet.** Version targets below are delivery gates, not a promise of published intermediate releases or a release date.
 
 ## Product objective
 
@@ -13,6 +13,10 @@ Standalone collection and reporting, normalised usage, price and currency proven
 ### Explicit non-goals
 
 Billing payment automation, routing changes, invoice accuracy claims without reconciliation or real usage collection by default.
+
+## Release candidate scope and remaining acceptance
+
+Explicit bounded immutable JSONL snapshots, normalized accounting and JSON reports, with a pluggable read-only collector/retry interface. Live API polling, provider-specific connectors, dashboard UI and fake API outage coverage remain follow-up scope in issues #5 and #6. The original work packages remain open where broader acceptance has not been fulfilled. This candidate does not silently replace those requirements.
 
 ## Programme and work packages
 
