@@ -13,3 +13,7 @@ Strict allowlisted schema, bounded collector and snapshot binding; no raw record
 Operator-provided labels and price/usage semantics need independent reconciliation; opt-in approved groups must be safe to disclose. Checkpoint digest is local integrity metadata, not anonymisation. No live collection, invoice guarantee, authentication or financial transaction.
 
 Prior to stable release, review controls against the exact candidate, dependency provenance, operating environment and remaining findings. No security certification is claimed.
+
+## Portable integration refinement
+
+Explicit inclusive-prompt JSONL adapter with strict metadata contract; cache subset normalization and unknown accounting, read-only bounded snapshot aggregate. No raw provider export certification, actual provider polling or filesystem scan. Only explicit operator-controlled inputs are accepted; fixtures are synthetic. This change does not expand the trust boundary or qualify a live deployment.
