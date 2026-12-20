@@ -8,6 +8,8 @@ Read-only, metadata-only AI usage and cost reporting.
 
 The [public RC CI](https://github.com/zebadee2kk/ai-finops-toolkit/actions/runs/50516156011) passed Ubuntu Python 3.11/3.12/3.13, macOS Python 3.12 and Windows Python 3.12. Other runtime/OS combinations are not qualified.
 
+Optional: retrieve daily aggregate usage from your own LiteLLM gateway. See the [adapter guide](docs/LITELLM-DAILY.md).
+
 ## Quickstart
 Python 3.11+ (author-verified locally on Python 3.12 and 3.13 Linux).
 ```bash
