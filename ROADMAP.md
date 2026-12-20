@@ -18,6 +18,10 @@ Billing payment automation, routing changes, invoice accuracy claims without rec
 
 Explicit bounded immutable JSONL snapshots, normalized accounting and JSON reports, with a pluggable read-only collector/retry interface. Live API polling, provider-specific connectors, dashboard UI and fake API outage coverage remain follow-up scope in issues #5 and #6. The original work packages remain open where broader acceptance has not been fulfilled. This candidate does not silently replace those requirements.
 
+## Portable integration refinement (proposed candidate change)
+
+Explicit inclusive-prompt JSONL adapter with strict metadata contract; cache subset normalization and unknown accounting, read-only bounded snapshot aggregate. No raw provider export certification, actual provider polling or filesystem scan. Independent qualification and broader work package acceptance remain open.
+
 ## Programme and work packages
 
 The programme is tracked in [issue #1](https://github.com/zebadee2kk/ai-finops-toolkit/issues/1). Work package IDs are stable; the version prefixes identify delivery stages. All packages begin open; completion requires the acceptance criteria in the issue.
