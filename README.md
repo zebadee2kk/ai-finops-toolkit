@@ -19,6 +19,8 @@ ai-finops-toolkit report --input examples/usage.jsonl --prices examples/prices.j
 ```
 Both use synthetic inputs; the included prices are invented, not current provider rates. Add `--workload synthetic-workload` only to show that approved group. No external billing/account API or live collection.
 
+Add `--format text` for a report to read rather than process. JSON is the default. [Report format](docs/REPORT-FORMAT.md) describes both.
+
 ## Data contract
 JSONL records use `schema_version: 1` and explicit source, event_id, timezone-aware timestamp, provider and model labels. Optional workload. Four non-overlapping token counters: input_tokens (uncached), output_tokens, cache_read_tokens, cache_write_tokens. A null/omitted count is unknown, not zero. For no usage of a category use 0. Values must be nonnegative integers, no booleans. Optional actual cost is a decimal string with paired three-character currency; no float money. Unknown fields/duplicate JSON keys rejected. Do not include content, identifiers that are sensitive, endpoints, account keys or raw logs.
 
