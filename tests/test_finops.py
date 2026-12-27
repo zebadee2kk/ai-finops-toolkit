@@ -42,6 +42,10 @@ class UsageTests(unittest.TestCase):
         earlier=aggregate([event(timestamp="2025-12-31T12:00:00Z")],catalogue)
         self.assertEqual(earlier["cost_by_currency"]["USD"]["estimated_total"],"0.0002")
 
+    def test_price_applies_from_its_exact_start_time(self):
+        catalogue=PriceCatalogue([price(),price(effective_at="2026-01-01T12:00:00Z",input_tokens="3")])
+        self.assertEqual(aggregate([event()],catalogue)["cost_by_currency"]["USD"]["estimated_total"],"0.0004")
+
     def test_missing_price(self):
         out=aggregate([event(cache_read_tokens=3)],PriceCatalogue([price(cache_read_tokens=None)]))
         self.assertEqual(out["unknown_cost_records"],1)
@@ -73,6 +77,10 @@ class UsageTests(unittest.TestCase):
 
     def test_window_half_open(self):
         out=aggregate([event(),event(event_id="2",timestamp="2026-01-02T00:00:00Z")],start="2026-01-01T00:00:00Z",end="2026-01-02T00:00:00Z")
+        self.assertEqual(out["records"],1)
+
+    def test_window_includes_its_exact_start(self):
+        out=aggregate([event(timestamp="2026-01-01T00:00:00Z")],start="2026-01-01T00:00:00Z",end="2026-01-02T00:00:00Z")
         self.assertEqual(out["records"],1)
 
     def test_price_duplicate(self):
