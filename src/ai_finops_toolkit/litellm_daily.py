@@ -1,7 +1,6 @@
 """Retrieve explicitly selected, aggregate LiteLLM daily usage; no raw log export."""
 from __future__ import annotations
 
-import argparse
 from datetime import date
 from decimal import Decimal
 import json
@@ -11,6 +10,7 @@ import sys
 from urllib.parse import urlencode
 
 from ._adapter_http import get_json, origin
+from .cli import _SafeParser
 
 KEY_ENV = "AI_FINOPS_LITELLM_KEY"
 PATH = "/user/daily/activity/aggregated"
@@ -99,7 +99,7 @@ def fetch_daily(*, base_url, start, end, currency, key, allow_remote=False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _SafeParser(description=__doc__)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--start-date", required=True)
     parser.add_argument("--end-date", required=True)

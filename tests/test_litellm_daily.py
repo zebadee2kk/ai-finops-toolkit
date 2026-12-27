@@ -67,6 +67,16 @@ class DailyTest(unittest.TestCase):
                 self.assertNotIn("synthetic-private-response", str(error.exception))
                 self.assertEqual(len(calls), 1)
 
+    def test_wrong_arguments_are_not_repeated(self):
+        for arguments in (["--key", "synthetic-secret"], ["synthetic-secret"]):
+            out, err = io.StringIO(), io.StringIO()
+            with self.subTest(arguments), redirect_stdout(out), redirect_stderr(err):
+                with self.assertRaises(SystemExit) as stopped:
+                    main(["--base-url", "http://127.0.0.1:1", "--start-date", WINDOW["start"],
+                          "--end-date", WINDOW["end"], "--currency", "GBP", *arguments])
+            self.assertEqual(stopped.exception.code, 2)
+            self.assertEqual(out.getvalue() + err.getvalue(), "Invalid command arguments; use --help.\n")
+
     def test_cli_fixed_failure_and_missing_key(self):
         with server({"results": []}) as (url, calls), patch.dict(os.environ, {}, clear=True):
             out, err = io.StringIO(), io.StringIO()
