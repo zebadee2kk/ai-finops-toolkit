@@ -56,6 +56,8 @@ class DailyTest(unittest.TestCase):
 
     def test_bad_http_response_is_not_exposed_or_followed(self):
         for payload, status in [(b"synthetic-private-response", 403),
+                                (b"synthetic-private-response", 429),
+                                (b"synthetic-private-response", 503),
                                 (b"synthetic-private-response", 302),
                                 (b'{"results":[],"results":[]}', 200),
                                 (b'{"results":[],"x":NaN}', 200)]:
