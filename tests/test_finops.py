@@ -114,6 +114,45 @@ class UsageTests(unittest.TestCase):
         with self.assertRaises(TransientReadError):
             read_with_retry(Flaky(),attempts=2,sleep=lambda _:None)
 
+    def test_partial_outage_resumes_without_loss_or_double_count(self):
+        events=[event(event_id=str(n)) for n in range(5)]
+        class Unreliable:
+            """Fails before some reads, as a source with a partial outage would."""
+            def __init__(self,inner,failures):
+                self.inner=inner;self.failures=list(failures)
+            def read(self,checkpoint=None,*,limit=1000):
+                if self.failures and self.failures.pop(0):raise TransientReadError()
+                return self.inner.read(checkpoint,limit=limit)
+        with TemporaryDirectory() as d:
+            path=Path(d)/"fixture.jsonl"
+            path.write_text("\n".join(json.dumps(asdict(e)) for e in events)+"\n")
+            # First batch succeeds, then the source is down for longer than one call will retry.
+            source=Unreliable(JSONLCollector(path),[False,True,True,True])
+            delays=[]
+            first=read_with_retry(source,limit=2,attempts=2,sleep=delays.append)
+            with self.assertRaises(TransientReadError):
+                read_with_retry(source,first.checkpoint,limit=2,attempts=2,sleep=delays.append)
+            records=list(first.records);checkpoint=first.checkpoint;complete=first.complete
+            while not complete:
+                batch=read_with_retry(source,checkpoint,limit=2,attempts=2,sleep=delays.append)
+                records+=batch.records;checkpoint=batch.checkpoint;complete=batch.complete
+            self.assertEqual([r.event_id for r in records],["0","1","2","3","4"])
+            self.assertEqual(delays,[1,1])
+            # Reading a batch again after a lost checkpoint must not add to the totals.
+            once=aggregate(records);again=aggregate(records+list(first.records))
+            self.assertEqual((once.pop("duplicate_records_skipped"),again.pop("duplicate_records_skipped")),(0,2))
+            self.assertEqual(again,once)
+
+    def test_permanent_error_is_not_retried(self):
+        class Broken:
+            calls=0
+            def read(self,*args,**kw):
+                self.calls+=1;raise ValueError("invalid usage record")
+        source=Broken()
+        with self.assertRaises(ValueError):
+            read_with_retry(source,attempts=5,sleep=lambda _:self.fail("slept"))
+        self.assertEqual(source.calls,1)
+
     def test_explicit_price_provenance_and_no_default_echo(self):
         cat=PriceCatalogue([price(source_ref="SYNTHETIC_SOURCE_REF")])
         detail=cat.estimate_detail(event())
