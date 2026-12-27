@@ -1,0 +1,2 @@
+{"schema_version":1,"source":"fixture","event_id":"event-1","timestamp":"2026-01-01T00:00:00Z","provider":"sample","model":"sample","prompt_tokens":100,"cached_prompt_tokens":25,"completion_tokens":50,"cache_write_tokens":0}
+{"schema_version":1,"source":"fixture","event_id":"event-2","timestamp":"2026-01-01T00:01:00Z","provider":"sample","model":"sample","prompt_tokens":80,"completion_tokens":30}

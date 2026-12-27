@@ -31,6 +31,16 @@ Prices are a JSON array with provider/model, effective_at, currency, source_ref,
 
 - Accounting uses a fixed internal decimal context; conflicting duplicate IDs anywhere in the supplied batch fail even across the report window. Timestamps finer than microseconds are rejected. Price and usage inputs must be regular files, not pipes or symlinks.
 
+### Report on inclusive prompt-token metadata exports
+
+Use the [synthetic inclusive usage example](examples/inclusive-usage.jsonl) as a template for **operator-selected metadata**, not raw trace or spend-log files:
+
+```sh
+ai-finops-toolkit report-inclusive --input examples/inclusive-usage.jsonl --prices examples/prices.json
+```
+
+This separate version-1 JSONL envelope uses the usual source, event_id, timestamp, provider, model labels, plus prompt_tokens (total including cache reads), completion_tokens and optional cached_prompt_tokens, cache_write_tokens, workload and paired actual_cost/actual_currency. The caller must verify that the upstream counters have precisely these meanings; this is not a direct vendor log format. If cached count is known, uncached input is total minus cached. Missing cache accounting is unknown, not zero; cache creation greater than zero is refused because it needs the disjoint v1 schema. Unknown fields (including messages, raw traces or credentials), impossible subsets and duplicate keys are rejected. The adapter reuses normal deduplication, pricing and aggregate reporting. No server, billing API, filesystem discovery or live collection occurs. Use safe labels and prepare metadata-only exports on an authorised source; do not feed conversation logs into this tool.
+
 ## Development and release
 
 Run the standard-library test suite: `PYTHONPATH=src python -m unittest discover -s tests -v` on POSIX shells, or install the package then run `python -m unittest discover -s tests -v`. See [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT-MODEL.md), [validation](docs/VALIDATION.md), [roadmap](ROADMAP.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md) and [release checklist](docs/RELEASE-CHECKLIST.md). Stable release, supported environments and publication of package artifacts require final qualification.

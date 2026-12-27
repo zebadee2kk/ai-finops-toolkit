@@ -18,3 +18,13 @@ CI targets Ubuntu with Python 3.11, 3.12 and 3.13, macOS Python 3.12, and Window
 ## Recorded candidate evidence (19 December 2026)
 
 PR #11 public source RC; merged commit `6a8e48bae527528cd7a565574ed492f7aa4b21dd`, tree `ae462a74f522ab6235420ac964d1cb2844d17a65`. [Main CI run](https://github.com/zebadee2kk/ai-finops-toolkit/actions/runs/50516156011) passed all five configured jobs (Ubuntu 3.11/3.12/3.13, macOS 3.12, Windows 3.12). 21 targeted tests passed per locally installed Linux Python 3.12/3.13 wheel, and independent synthetic regression probes passed. This is the tested RC environment matrix, not a claim for arbitrary runtime/OS combinations. The current docs-only update does not introduce new runtime behaviour.
+
+## Portable integration refinement — 2026-12-20
+
+From this package root, local Python 3.12.16 on Linux x86_64:
+
+- `PYTHONPATH=src python3 -B -m unittest discover -s tests -q`: 26/26 passed.
+- With pip 26.3, setuptools 84.2.1 and wheel 0.48.0 already installed, `PIP_NO_INDEX=1 python3 -m pip wheel --no-build-isolation --no-deps . --wheel-dir <temporary-dir>` built a wheel.
+- Fresh temporary venv: install the wheel with `PIP_NO_INDEX=1 python -m pip install --no-deps <wheel>`; then `python -B -m unittest discover -s tests -q`, `python -m pip check` and `ai-finops-toolkit demo`: 26/26 tests, dependency check and CLI demo passed. No package downloads or real provider/account access.
+
+These are author-run local checks on synthetic fixtures, not independent acceptance, cross-platform qualification of this revision, or stable release approval. Broader work packages remain open.
