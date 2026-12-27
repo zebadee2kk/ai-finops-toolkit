@@ -8,6 +8,7 @@ from . import __version__
 from .core import Usage, Price, PriceCatalogue, aggregate
 from .collect import JSONLCollector, _unique, read_regular_file
 from .inclusive import read_inclusive_snapshot
+from .text_report import render_text
 
 
 class _SafeParser(argparse.ArgumentParser):
@@ -19,12 +20,14 @@ def main(argv=None):
     p=_SafeParser(description=__doc__)
     p.add_argument("--version",action="version",version=__version__)
     sub=p.add_subparsers(dest="mode",required=True)
-    sub.add_parser("demo")
+    demo=sub.add_parser("demo")
+    demo.add_argument("--format",choices=("json","text"),default="json")
     for mode in ("report", "report-inclusive"):
         r=sub.add_parser(mode)
         r.add_argument("--input",required=True)
         r.add_argument("--prices")
         r.add_argument("--workload",action="append",default=[])
+        r.add_argument("--format",choices=("json","text"),default="json")
     args=p.parse_args(argv)
     try:
         if args.mode=="demo":
@@ -50,7 +53,7 @@ def main(argv=None):
                     raise ValueError("CLI input exceeds 10000 records; use a bounded library workflow")
                 records = batch.records
             result=aggregate(records,prices,approved_workloads=tuple(args.workload))
-        print(json.dumps(result,indent=2,sort_keys=True))
+        print(render_text(result) if args.format=="text" else json.dumps(result,indent=2,sort_keys=True))
         return 0
     except (ValueError,OSError,RecursionError):
         print("Invalid input or incomplete snapshot; no raw record logged.",file=sys.stderr)
